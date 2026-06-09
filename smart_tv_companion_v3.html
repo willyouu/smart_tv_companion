@@ -1,0 +1,501 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#050d1a;--bg1:#0a1628;--bg2:#0f1f38;--bg3:#162944;
+    --cy:#00e5ff;--cyd:#00b4cc;--cyg:rgba(0,229,255,0.15);
+    --tp:#e8f4ff;--ts:#7ab0d4;--tm:#3d6080;
+    --ok:#00e676;--wn:#ffab00;--er:#ff1744;
+    --r:12px;--rs:8px;
+    --fn:'Sora',sans-serif;--mo:'JetBrains Mono',monospace;
+  }
+  .root{font-family:var(--fn);background:transparent;display:flex;flex-direction:column;align-items:center;padding:1rem 0;gap:1rem}
+  .nav-wrap{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:340px}
+  .nb{font-family:var(--fn);font-size:10px;font-weight:500;padding:4px 9px;border-radius:20px;border:0.5px solid var(--tm);background:transparent;color:var(--ts);cursor:pointer;transition:all 0.2s;white-space:nowrap}
+  .nb:hover,.nb.act{border-color:var(--cy);background:var(--cyg);color:var(--cy)}
+  .frame{width:310px;background:var(--bg);border-radius:28px;border:1.5px solid #1a3050;overflow:hidden;position:relative;min-height:540px}
+  .pbar{background:var(--bg1);padding:9px 14px 7px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid #1a3050}
+  .pbar .t{font-family:var(--mo);font-size:11px;color:var(--tp);font-weight:500}
+  .pbar .ic{display:flex;gap:5px;align-items:center}
+  .pbar .ic i{font-size:12px;color:var(--ts)}
+  .scr{display:none}
+  .scr.act{display:block}
+  .hdr{background:var(--bg1);padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:0.5px solid #1a3050}
+  .hdr h2{font-size:13px;font-weight:600;color:var(--tp)}
+  .hdr .bdg{font-size:10px;background:var(--cyg);color:var(--cy);padding:2px 7px;border-radius:10px;border:0.5px solid var(--cyd)}
+  .hdr i{font-size:15px;color:var(--cy)}
+  .hdr .ml{margin-left:auto}
+  .back-btn{display:flex;align-items:center;gap:4px;background:transparent;border:none;cursor:pointer;color:var(--ts);font-family:var(--fn);font-size:11px;padding:0}
+  .back-btn i{font-size:14px}
+  .back-btn:hover{color:var(--cy)}
+  .body{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+  .card{background:var(--bg1);border-radius:var(--r);border:0.5px solid #1a3050;padding:10px;overflow:hidden}
+  .ct{font-size:10px;font-weight:500;color:var(--tm);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
+  .sr{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .sb{background:var(--bg2);border-radius:var(--rs);padding:7px;text-align:center;border:0.5px solid #1e3a5a}
+  .sb .v{font-size:16px;font-weight:700;color:var(--cy);font-family:var(--mo)}
+  .sb .l{font-size:9px;color:var(--tm);margin-top:1px}
+  .dl{display:flex;flex-direction:column;gap:5px}
+  .di{background:var(--bg2);border-radius:var(--rs);padding:7px 9px;display:flex;align-items:center;gap:7px;border:0.5px solid #1e3a5a}
+  .di .ico{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .di .ico i{font-size:14px}
+  .di .inf{flex:1}
+  .di .dn{font-size:11px;font-weight:500;color:var(--tp)}
+  .di .ds{font-size:9px;color:var(--ts)}
+  .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  .dot.on{background:var(--ok)}
+  .dot.off{background:var(--tm)}
+  .tgl{width:28px;height:15px;border-radius:8px;border:none;cursor:pointer;position:relative;flex-shrink:0;transition:background .2s}
+  .tgl.on{background:var(--cy)}
+  .tgl.off{background:var(--tm)}
+  .tgl::after{content:'';position:absolute;width:11px;height:11px;background:white;border-radius:50%;top:2px;transition:left .2s}
+  .tgl.on::after{left:15px}
+  .tgl.off::after{left:2px}
+  .cbtn{background:var(--cy);color:#001a28;border:none;border-radius:7px;padding:7px 12px;font-family:var(--fn);font-size:11px;font-weight:600;cursor:pointer;width:100%;text-align:center}
+  .obtn{background:transparent;color:var(--cy);border:0.5px solid var(--cy);border-radius:7px;padding:6px 12px;font-family:var(--fn);font-size:11px;font-weight:500;cursor:pointer;width:100%;text-align:center}
+  .splash-bg{background:#04111f;min-height:500px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer;user-select:none;position:relative}
+  .splash-bg:active .sp-circle{transform:scale(0.95)}
+  .sp-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:160px;height:160px}
+  .sp-circle{width:90px;height:90px;border-radius:50%;background:var(--cyg);border:1.5px solid var(--cyd);display:flex;align-items:center;justify-content:center;transition:transform .15s;z-index:2;position:relative}
+  .sp-circle i{font-size:38px;color:var(--cy)}
+  .sp-ring{position:absolute;border-radius:50%;border:0.5px solid rgba(0,229,255,0.2)}
+  .r1{width:124px;height:124px;animation:pr 2s ease-out infinite}
+  .r2{width:158px;height:158px;animation:pr 2s ease-out infinite .5s}
+  @keyframes pr{0%{opacity:.6}100%{opacity:0;transform:scale(1.12)}}
+  .sp-title{font-size:20px;font-weight:700;color:var(--tp);text-align:center;line-height:1.3}
+  .sp-sub{font-size:11px;color:var(--ts);text-align:center}
+  .sp-hint{font-size:10px;color:var(--tm);text-align:center;animation:blink 1.5s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}
+  .sp-bar{width:100px;height:3px;background:#1a3050;border-radius:2px;overflow:hidden}
+  .sp-fill{height:100%;background:var(--cy);border-radius:2px;animation:ld 2s ease-in-out infinite}
+  @keyframes ld{0%{width:0}100%{width:100%}}
+  .lbody{padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+  .llogo{text-align:center;padding:16px 0 6px}
+  .llogo i{font-size:32px;color:var(--cy)}
+  .llogo h2{font-size:16px;font-weight:700;color:var(--tp);margin-top:6px}
+  .llogo p{font-size:10px;color:var(--ts);margin-top:2px}
+  .ig{display:flex;flex-direction:column;gap:3px}
+  .ig label{font-size:10px;color:var(--ts)}
+  .ig input{background:var(--bg2);border:0.5px solid #1e3a5a;border-radius:7px;padding:8px 10px;font-family:var(--fn);font-size:11px;color:var(--tp);outline:none;width:100%}
+  .ig input:focus{border-color:var(--cy)}
+  .srow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .sbtn{background:var(--bg2);border:0.5px solid #1e3a5a;border-radius:7px;padding:7px;font-family:var(--fn);font-size:10px;color:var(--ts);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+  .div{display:flex;align-items:center;gap:7px}
+  .div span{font-size:9px;color:var(--tm);white-space:nowrap}
+  .div::before,.div::after{content:'';flex:1;height:.5px;background:#1a3050}
+  .lt{font-size:10px;color:var(--ts);text-align:center}
+  .lt a{color:var(--cy);cursor:pointer}
+  .tv-prev{background:#000;border-radius:9px;border:1px solid #1e3a5a;height:72px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .tv-prev .tc{font-size:9px;color:#7ab0d4;text-align:center}
+  .tv-ind{position:absolute;top:5px;right:7px;display:flex;align-items:center;gap:3px}
+  .live{font-size:8px;background:var(--er);color:white;padding:1px 4px;border-radius:3px;font-weight:600}
+  .vw{display:flex;align-items:center;gap:7px}
+  .vw i{font-size:13px;color:var(--ts)}
+  .vb{flex:1;height:4px;background:#1a3050;border-radius:2px;position:relative;cursor:pointer}
+  .vf{height:100%;width:60%;background:var(--cy);border-radius:2px}
+  .vth{width:11px;height:11px;border-radius:50%;background:var(--cy);position:absolute;top:-4px;left:calc(60% - 5px);border:1.5px solid #050d1a}
+  .dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:130px;margin:0 auto}
+  .db{background:var(--bg2);border:0.5px solid #1e3a5a;border-radius:7px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tp);font-size:13px;transition:background .15s}
+  .db:active,.db:hover{background:var(--cyg);border-color:var(--cy)}
+  .db.ok{background:var(--cyg);border-color:var(--cy);color:var(--cy);font-size:10px;font-weight:600}
+  .br{display:flex;gap:5px;justify-content:center}
+  .rb{background:var(--bg2);border:0.5px solid #1e3a5a;border-radius:7px;padding:6px 10px;font-family:var(--fn);font-size:9px;color:var(--ts);cursor:pointer;display:flex;align-items:center;gap:3px;flex:1;justify-content:center}
+  .rb i{font-size:12px}
+  .rb.pw{border-color:var(--er);color:var(--er)}
+  .isr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .ib{background:var(--bg2);border:0.5px solid #1e3a5a;border-radius:7px;padding:5px;font-size:9px;color:var(--ts);cursor:pointer;text-align:center;font-family:var(--fn)}
+  .ib.act{border-color:var(--cy);color:var(--cy);background:var(--cyg)}
+  .chs{background:var(--bg2);border:0.5px solid #1e3a5a;border-radius:18px;padding:6px 11px;display:flex;align-items:center;gap:7px;margin:8px 12px 0}
+  .chs i{font-size:12px;color:var(--tm)}
+  .chs input{background:none;border:none;font-family:var(--fn);font-size:11px;color:var(--tp);outline:none;flex:1}
+  .chc{display:flex;gap:5px;overflow-x:auto;padding:7px 12px;scrollbar-width:none}
+  .chc::-webkit-scrollbar{display:none}
+  .cp{background:var(--bg2);border:0.5px solid #1e3a5a;border-radius:14px;padding:3px 10px;font-size:9px;color:var(--ts);white-space:nowrap;cursor:pointer;flex-shrink:0}
+  .cp.act{background:var(--cyg);border-color:var(--cy);color:var(--cy)}
+  .cl{display:flex;flex-direction:column;gap:4px;padding:0 12px 10px}
+  .ci{background:var(--bg1);border:0.5px solid #1a3050;border-radius:var(--rs);padding:7px 9px;display:flex;align-items:center;gap:7px;cursor:pointer}
+  .ci:hover{border-color:var(--cyd)}
+  .clogo{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+  .cinf{flex:1}
+  .cn{font-size:11px;font-weight:500;color:var(--tp)}
+  .cp2{font-size:9px;color:var(--ts)}
+  .cnum{font-family:var(--mo);font-size:11px;color:var(--tm)}
+  .fi{font-size:11px;color:var(--tm);cursor:pointer}
+  .fi.act{color:var(--wn)}
+  .slbl{font-size:9px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.08em;padding:3px 12px 2px}
+  .cgg{display:flex;flex-direction:column;align-items:center;padding:8px 0}
+  .gr{width:76px;height:76px;margin:0 auto 6px;position:relative}
+  .gr svg{width:76px;height:76px}
+  .gv{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:700;color:var(--cy);font-family:var(--mo)}
+  .cq{font-size:10px;color:var(--ok);font-weight:500;margin-bottom:3px}
+  .cd{font-size:9px;color:var(--ts)}
+  .mg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .mb{background:var(--bg2);border-radius:var(--rs);padding:7px;border:0.5px solid #1e3a5a}
+  .mb .ml2{font-size:8px;color:var(--tm);margin-bottom:2px}
+  .mb .mv{font-size:13px;font-weight:600;font-family:var(--mo)}
+  .mb .mbar{height:3px;border-radius:2px;margin-top:4px}
+  .sti{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:.5px solid #1a3050}
+  .sti:last-child{border-bottom:none}
+  .sti i{font-size:13px}
+  .sti .sl{font-size:10px;color:var(--tp);flex:1}
+  .sti .sv{font-size:9px;color:var(--ts)}
+  .ab{background:rgba(255,23,68,.08);border:0.5px solid rgba(255,23,68,.4);border-radius:var(--rs);padding:9px 11px;display:flex;align-items:flex-start;gap:7px}
+  .ab i{font-size:15px;color:var(--er);flex-shrink:0;margin-top:1px}
+  .ab .at{font-size:11px;font-weight:600;color:#ff6090}
+  .ab .ad{font-size:9px;color:var(--ts);margin-top:2px}
+  .slist{display:flex;flex-direction:column;gap:7px}
+  .si{display:flex;gap:9px;align-items:flex-start}
+  .sn{width:20px;height:20px;border-radius:50%;background:var(--cyg);border:.5px solid var(--cy);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--cy);flex-shrink:0;font-family:var(--mo)}
+  .sn.dn{background:rgba(0,230,118,.15);border-color:var(--ok);color:var(--ok)}
+  .st{font-size:10px;color:var(--ts);line-height:1.5;padding-top:2px}
+  .st strong{color:var(--tp)}
+  .fqi{padding:7px 0;border-bottom:.5px solid #1a3050;cursor:pointer}
+  .fqi:last-child{border-bottom:none}
+  .fqq{font-size:10px;color:var(--tp);display:flex;align-items:center;justify-content:space-between}
+  .fqq i{font-size:11px;color:var(--tm)}
+  .ni{display:flex;gap:9px;padding:7px 0;border-bottom:.5px solid #1a3050}
+  .ni:last-child{border-bottom:none}
+  .nicon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .nicon i{font-size:14px}
+  .ntit{font-size:11px;font-weight:500;color:var(--tp)}
+  .nsub{font-size:9px;color:var(--ts);margin-top:2px}
+  .ntm{font-size:8px;color:var(--tm);margin-top:2px;font-family:var(--mo)}
+  .und{width:5px;height:5px;border-radius:50%;background:var(--cy);margin-top:13px;flex-shrink:0}
+  .ph{padding:16px 12px 8px;display:flex;align-items:center;gap:10px}
+  .av{width:48px;height:48px;border-radius:50%;background:var(--cyg);border:1.5px solid var(--cy);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--cy);flex-shrink:0}
+  .pi h3{font-size:14px;font-weight:600;color:var(--tp)}
+  .pi p{font-size:10px;color:var(--ts)}
+  .pbdg{font-size:8px;background:var(--cyg);color:var(--cy);border:.5px solid var(--cyd);padding:2px 7px;border-radius:9px;margin-top:3px;display:inline-block}
+  .sg{display:flex;flex-direction:column}
+  .seti{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:.5px solid #1a3050;cursor:pointer}
+  .seti:last-child{border-bottom:none}
+  .seti i{font-size:14px;color:var(--ts);width:18px;text-align:center}
+  .seti .sn2{font-size:11px;color:var(--tp);flex:1}
+  .seti .sm{font-size:9px;color:var(--tm)}
+  .seti .cv{font-size:11px;color:var(--tm)}
+  .hero-card{background:var(--bg2);border-radius:var(--r);border:.5px solid #1e3a5a;padding:12px;margin:8px 12px 0}
+  .htag{font-size:9px;background:rgba(0,229,255,.2);color:var(--cy);padding:2px 7px;border-radius:9px;border:.5px solid var(--cyd);display:inline-block;margin-bottom:5px}
+  .htit{font-size:13px;font-weight:600;color:var(--tp)}
+  .hmeta{font-size:9px;color:var(--ts);margin-top:2px}
+  .hrat{font-size:10px;color:var(--wn);margin-top:3px}
+  .crow{display:flex;gap:7px;overflow-x:auto;padding:5px 12px 0;scrollbar-width:none}
+  .crow::-webkit-scrollbar{display:none}
+  .cth{flex-shrink:0;width:84px}
+  .timg{background:var(--bg2);border-radius:7px;height:56px;border:.5px solid #1e3a5a;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:3px}
+  .ttit{font-size:9px;color:var(--tp)}
+  .tmeta{font-size:8px;color:var(--tm)}
+  .dmg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .dmc{background:var(--bg2);border-radius:var(--rs);padding:9px;border:.5px solid #1e3a5a}
+  .dmc .dmi{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:5px}
+  .dmc .dmi i{font-size:13px}
+  .dmc .dmn{font-size:10px;font-weight:500;color:var(--tp)}
+  .dmc .dms{font-size:8px;margin-top:2px}
+  .dmc .dmu{font-size:15px;font-weight:700;font-family:var(--mo);color:var(--cy);margin-top:3px}
+  .mch{height:22px;display:flex;align-items:flex-end;gap:2px;margin-top:5px}
+  .mbar{flex:1;border-radius:2px;opacity:.7}
+  .bnav{background:var(--bg1);border-top:.5px solid #1a3050;display:flex;padding:7px 0 4px}
+  .bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:3px 0}
+  .bni i{font-size:17px;color:var(--tm)}
+  .bni span{font-size:7px;color:var(--tm)}
+  .bni.act i,.bni.act span{color:var(--cy)}
+</style>
+
+<div class="root">
+  <h2 class="sr-only">Smart TV Companion — Prototype interaktif 11 layar</h2>
+  <div class="nav-wrap">
+    <button class="nb act" onclick="go('splash')">Splash</button>
+    <button class="nb" onclick="go('login')">Login</button>
+    <button class="nb" onclick="go('dashboard')">Dashboard</button>
+    <button class="nb" onclick="go('monitoring')">Monitoring</button>
+    <button class="nb" onclick="go('remote')">Remote</button>
+    <button class="nb" onclick="go('channel')">Channel</button>
+    <button class="nb" onclick="go('content')">Content</button>
+    <button class="nb" onclick="go('connectivity')">Koneksi</button>
+    <button class="nb" onclick="go('troubleshoot')">Troubleshoot</button>
+    <button class="nb" onclick="go('notif')">Notifikasi</button>
+    <button class="nb" onclick="go('profile')">Profil</button>
+  </div>
+
+  <div class="frame">
+    <div class="pbar">
+      <span class="t">09:41</span>
+      <div class="ic"><i class="ti ti-wifi" aria-hidden="true"></i><i class="ti ti-battery-3" aria-hidden="true"></i></div>
+    </div>
+
+    <!-- SPLASH -->
+    <div id="scr-splash" class="scr act">
+      <div class="splash-bg" onclick="splashTap()" role="button" aria-label="Ketuk untuk mulai">
+        <div class="sp-wrap">
+          <div class="sp-ring r1"></div>
+          <div class="sp-ring r2"></div>
+          <div class="sp-circle"><i class="ti ti-device-tv-old" aria-hidden="true"></i></div>
+        </div>
+        <div class="sp-title">Smart TV<br>Companion</div>
+        <div class="sp-sub">Kendali rumah pintar Anda</div>
+        <div class="sp-bar"><div class="sp-fill"></div></div>
+        <div class="sp-hint">Ketuk layar untuk mulai</div>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="scr-login" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('splash')" aria-label="Kembali ke splash"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Kembali</span></button>
+        <i class="ti ti-device-tv-old ml" aria-hidden="true"></i>
+      </div>
+      <div class="lbody">
+        <div class="llogo">
+          <i class="ti ti-device-tv-old" aria-hidden="true"></i>
+          <h2>Selamat Datang</h2>
+          <p>Masuk ke Smart TV Companion</p>
+        </div>
+        <div class="ig"><label>Email</label><input type="email" value="kelompok3@gmail.com"></div>
+        <div class="ig"><label>Kata Sandi</label><input type="password" value="password123"></div>
+        <div style="text-align:right"><span style="font-size:10px;color:var(--cy);cursor:pointer">Lupa kata sandi?</span></div>
+        <button class="cbtn" onclick="go('dashboard')">Masuk</button>
+        <div class="div"><span>atau lanjutkan dengan</span></div>
+        <div class="srow">
+          <button class="sbtn"><i class="ti ti-brand-google" aria-hidden="true"></i> Google</button>
+          <button class="sbtn"><i class="ti ti-brand-apple" aria-hidden="true"></i> Apple</button>
+        </div>
+        <div class="lt">Belum punya akun? <a onclick="void(0)">Daftar sekarang</a></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="scr-dashboard" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('login')" aria-label="Kembali ke login"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Keluar</span></button>
+        <h2 style="margin-left:8px">Dashboard</h2>
+        <div class="bdg ml">4 Online</div>
+        <i class="ti ti-bell ml" aria-hidden="true" style="color:var(--ts);font-size:14px;cursor:pointer;margin-left:8px" onclick="go('notif')"></i>
+      </div>
+      <div class="body">
+        <div class="card">
+          <div class="ct">Ringkasan Perangkat</div>
+          <div class="sr">
+            <div class="sb"><div class="v">6</div><div class="l">Total</div></div>
+            <div class="sb"><div class="v" style="color:var(--ok)">4</div><div class="l">Online</div></div>
+            <div class="sb"><div class="v" style="color:var(--tm)">2</div><div class="l">Offline</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct">Perangkat Aktif</div>
+          <div class="dl">
+            <div class="di"><div class="ico" style="background:rgba(0,229,255,.1)"><i class="ti ti-device-tv" style="color:var(--cy)" aria-hidden="true"></i></div><div class="inf"><div class="dn">Smart TV — Samsung</div><div class="ds">Channel 32 • HDMI 1</div></div><div class="dot on"></div><button class="tgl on" aria-label="Toggle TV" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+            <div class="di"><div class="ico" style="background:rgba(255,171,0,.1)"><i class="ti ti-air-conditioning" style="color:var(--wn)" aria-hidden="true"></i></div><div class="inf"><div class="dn">AC Pintar — Daikin</div><div class="ds">24°C • Mode Dingin</div></div><div class="dot on"></div><button class="tgl on" aria-label="Toggle AC" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+            <div class="di"><div class="ico" style="background:rgba(255,221,87,.1)"><i class="ti ti-bulb" style="color:#ffdd57" aria-hidden="true"></i></div><div class="inf"><div class="dn">Lampu Ruang Tamu</div><div class="ds">Kecerahan 70%</div></div><div class="dot on"></div><button class="tgl on" aria-label="Toggle Lampu" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+            <div class="di"><div class="ico" style="background:rgba(0,230,118,.1)"><i class="ti ti-camera" style="color:var(--ok)" aria-hidden="true"></i></div><div class="inf"><div class="dn">Kamera Depan</div><div class="ds">Merekam • 1080p</div></div><div class="dot on"></div><button class="tgl on" aria-label="Toggle Kamera" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+            <div class="di" style="opacity:.5"><div class="ico" style="background:rgba(61,96,128,.2)"><i class="ti ti-speaker" style="color:var(--tm)" aria-hidden="true"></i></div><div class="inf"><div class="dn">Speaker Pintar</div><div class="ds">Tidak terhubung</div></div><div class="dot off"></div><button class="tgl off" aria-label="Toggle Speaker" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button class="obtn" onclick="go('remote')"><i class="ti ti-device-remote" aria-hidden="true"></i> Remote TV</button>
+          <button class="cbtn" onclick="go('channel')">Channel</button>
+        </div>
+      </div>
+      <div class="bnav">
+        <div class="bni act" onclick="go('dashboard')"><i class="ti ti-smart-home" aria-hidden="true"></i><span>Beranda</span></div>
+        <div class="bni" onclick="go('remote')"><i class="ti ti-device-remote" aria-hidden="true"></i><span>Remote</span></div>
+        <div class="bni" onclick="go('channel')"><i class="ti ti-antenna" aria-hidden="true"></i><span>Channel</span></div>
+        <div class="bni" onclick="go('content')"><i class="ti ti-movie" aria-hidden="true"></i><span>Konten</span></div>
+        <div class="bni" onclick="go('profile')"><i class="ti ti-user" aria-hidden="true"></i><span>Profil</span></div>
+      </div>
+    </div>
+
+    <!-- MONITORING -->
+    <div id="scr-monitoring" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('dashboard')" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Kembali</span></button>
+        <i class="ti ti-activity ml" aria-hidden="true" style="margin-left:8px"></i>
+        <h2 style="margin-left:6px">Monitoring</h2>
+      </div>
+      <div class="body">
+        <div class="card">
+          <div class="ct">Status Real-time</div>
+          <div class="dmg">
+            <div class="dmc"><div class="dmi" style="background:rgba(0,229,255,.1)"><i class="ti ti-device-tv" style="color:var(--cy)" aria-hidden="true"></i></div><div class="dmn">Samsung TV</div><div class="dms" style="color:var(--ok)">● Online</div><div class="dmu">98%</div><div class="mch"><div class="mbar" style="height:40%;background:var(--cy)"></div><div class="mbar" style="height:60%;background:var(--cy)"></div><div class="mbar" style="height:80%;background:var(--cy)"></div><div class="mbar" style="height:70%;background:var(--cy)"></div><div class="mbar" style="height:98%;background:var(--cy)"></div><div class="mbar" style="height:98%;background:var(--cy)"></div></div></div>
+            <div class="dmc"><div class="dmi" style="background:rgba(255,171,0,.1)"><i class="ti ti-air-conditioning" style="color:var(--wn)" aria-hidden="true"></i></div><div class="dmn">AC Daikin</div><div class="dms" style="color:var(--ok)">● Online</div><div class="dmu">72%</div><div class="mch"><div class="mbar" style="height:50%;background:var(--wn)"></div><div class="mbar" style="height:65%;background:var(--wn)"></div><div class="mbar" style="height:72%;background:var(--wn)"></div><div class="mbar" style="height:72%;background:var(--wn)"></div><div class="mbar" style="height:72%;background:var(--wn)"></div><div class="mbar" style="height:72%;background:var(--wn)"></div></div></div>
+            <div class="dmc"><div class="dmi" style="background:rgba(255,221,87,.1)"><i class="ti ti-bulb" style="color:#ffdd57" aria-hidden="true"></i></div><div class="dmn">Lampu Ruang</div><div class="dms" style="color:var(--ok)">● Online</div><div class="dmu">70%</div><div class="mch"><div class="mbar" style="height:70%;background:#ffdd57"></div><div class="mbar" style="height:70%;background:#ffdd57"></div><div class="mbar" style="height:70%;background:#ffdd57"></div><div class="mbar" style="height:70%;background:#ffdd57"></div><div class="mbar" style="height:70%;background:#ffdd57"></div><div class="mbar" style="height:70%;background:#ffdd57"></div></div></div>
+            <div class="dmc"><div class="dmi" style="background:rgba(61,96,128,.2)"><i class="ti ti-speaker" style="color:var(--tm)" aria-hidden="true"></i></div><div class="dmn">Speaker</div><div class="dms" style="color:var(--er)">● Offline</div><div class="dmu" style="color:var(--tm)">--</div><div class="mch"><div class="mbar" style="height:8%;background:var(--tm)"></div><div class="mbar" style="height:5%;background:var(--tm)"></div><div class="mbar" style="height:3%;background:var(--tm)"></div><div class="mbar" style="height:1%;background:var(--tm)"></div><div class="mbar" style="height:0%;background:var(--tm)"></div><div class="mbar" style="height:0%;background:var(--tm)"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct">Konsumsi Energi Hari Ini</div>
+          <div style="display:flex;align-items:baseline;gap:5px;margin-bottom:5px"><span style="font-size:22px;font-weight:700;color:var(--cy);font-family:var(--mo)">3.4</span><span style="font-size:11px;color:var(--ts)">kWh</span><span style="font-size:9px;color:var(--ok);margin-left:auto">↓ 12% dari kemarin</span></div>
+          <div style="height:4px;background:#1a3050;border-radius:2px"><div style="height:100%;width:57%;background:var(--cy);border-radius:2px"></div></div>
+          <div style="font-size:8px;color:var(--tm);margin-top:3px">Target harian: 6 kWh</div>
+        </div>
+        <button class="obtn" onclick="go('connectivity')"><i class="ti ti-wifi" aria-hidden="true"></i> Cek Koneksi</button>
+      </div>
+    </div>
+
+    <!-- REMOTE -->
+    <div id="scr-remote" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('dashboard')" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Kembali</span></button>
+        <i class="ti ti-device-remote ml" aria-hidden="true" style="margin-left:8px"></i>
+        <h2 style="margin-left:6px">Remote TV</h2>
+        <div class="bdg ml" style="background:rgba(0,230,118,.1);color:var(--ok);border-color:rgba(0,230,118,.4)">Terhubung</div>
+      </div>
+      <div class="body" style="padding-top:8px">
+        <div class="tv-prev"><div class="tv-ind"><span class="live">LIVE</span><span style="font-size:8px;color:var(--ts)">RCTI • Ch 7</span></div><div class="tc"><i class="ti ti-device-tv" aria-hidden="true" style="font-size:22px;display:block;margin-bottom:3px"></i>Samsung Smart TV</div></div>
+        <div class="card" style="padding:9px"><div class="ct">Volume</div><div class="vw"><i class="ti ti-volume" aria-hidden="true"></i><div class="vb" id="vb" onclick="adjVol(event)"><div class="vf" id="vf"></div><div class="vth" id="vth"></div></div><i class="ti ti-volume-2" aria-hidden="true"></i><span id="vn" style="font-size:10px;font-family:var(--mo);color:var(--cy);min-width:22px">60</span></div></div>
+        <div class="card" style="padding:9px"><div class="ct">Navigasi</div><div class="dpad"><div></div><div class="db" onclick="pulse(this)"><i class="ti ti-chevron-up" aria-hidden="true"></i></div><div></div><div class="db" onclick="pulse(this)"><i class="ti ti-chevron-left" aria-hidden="true"></i></div><div class="db ok" onclick="pulse(this)">OK</div><div class="db" onclick="pulse(this)"><i class="ti ti-chevron-right" aria-hidden="true"></i></div><div></div><div class="db" onclick="pulse(this)"><i class="ti ti-chevron-down" aria-hidden="true"></i></div><div></div></div></div>
+        <div class="card" style="padding:9px"><div class="ct">Sumber Input</div><div class="isr"><button class="ib act">HDMI 1</button><button class="ib" onclick="setSrc(this)">HDMI 2</button><button class="ib" onclick="setSrc(this)">USB</button><button class="ib" onclick="setSrc(this)">TV</button><button class="ib" onclick="setSrc(this)">Netflix</button><button class="ib" onclick="setSrc(this)">YouTube</button></div></div>
+        <div class="br"><button class="rb" onclick="pulse(this)"><i class="ti ti-arrow-left" aria-hidden="true"></i>Kembali</button><button class="rb" onclick="pulse(this)"><i class="ti ti-home" aria-hidden="true"></i>Home</button><button class="rb" onclick="pulse(this)"><i class="ti ti-menu-2" aria-hidden="true"></i>Menu</button><button class="rb pw" onclick="pulse(this)"><i class="ti ti-power" aria-hidden="true"></i></button></div>
+      </div>
+    </div>
+
+    <!-- CHANNEL -->
+    <div id="scr-channel" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('dashboard')" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Kembali</span></button>
+        <i class="ti ti-antenna ml" aria-hidden="true" style="margin-left:8px"></i>
+        <h2 style="margin-left:6px">Channel Center</h2>
+        <div class="bdg ml">142 ch</div>
+      </div>
+      <div class="chs"><i class="ti ti-search" aria-hidden="true"></i><input placeholder="Cari channel..." aria-label="Cari channel"></div>
+      <div class="chc"><div class="cp act">Semua</div><div class="cp" onclick="setCat(this)">Berita</div><div class="cp" onclick="setCat(this)">Olahraga</div><div class="cp" onclick="setCat(this)">Film</div><div class="cp" onclick="setCat(this)">Hiburan</div><div class="cp" onclick="setCat(this)">Musik</div><div class="cp" onclick="setCat(this)">Edukasi</div><div class="cp" onclick="setCat(this)">Anak</div><div class="cp" onclick="setCat(this)">Int'l</div></div>
+      <div class="slbl">Favorit</div>
+      <div class="cl">
+        <div class="ci"><div class="clogo" style="background:#0a2a4a;color:var(--cy)">RCTI</div><div class="cinf"><div class="cn">RCTI</div><div class="cp2">Berita Malam • 21:00</div></div><div class="cnum">07</div><i class="ti ti-star fi act" aria-hidden="true" onclick="toggleFav(this)"></i></div>
+        <div class="ci"><div class="clogo" style="background:#1a0a2e;color:#a78bfa">Trans7</div><div class="cinf"><div class="cn">Trans7</div><div class="cp2">Jejak Petualang</div></div><div class="cnum">11</div><i class="ti ti-star fi act" aria-hidden="true" onclick="toggleFav(this)"></i></div>
+      </div>
+      <div class="slbl">Trending</div>
+      <div class="cl">
+        <div class="ci"><div class="clogo" style="background:#001a10;color:var(--ok)">MNCTV</div><div class="cinf"><div class="cn">MNCTV</div><div class="cp2">Film Keluarga • 20:30</div></div><div class="cnum">05</div><i class="ti ti-star fi" aria-hidden="true" onclick="toggleFav(this)"></i></div>
+        <div class="ci"><div class="clogo" style="background:#1a0a00;color:var(--wn)">Metro</div><div class="cinf"><div class="cn">MetroTV</div><div class="cp2">Breaking News • Live</div></div><div class="cnum">25</div><i class="ti ti-star fi" aria-hidden="true" onclick="toggleFav(this)"></i></div>
+        <div class="ci"><div class="clogo" style="background:#0a001a;color:#f9a8d4">iNews</div><div class="cinf"><div class="cn">iNews TV</div><div class="cp2">Sports Update</div></div><div class="cnum">30</div><i class="ti ti-star fi" aria-hidden="true" onclick="toggleFav(this)"></i></div>
+        <div class="ci"><div class="clogo" style="background:#001410;color:#6ee7b7">ANTV</div><div class="cinf"><div class="cn">ANTV</div><div class="cp2">Sinetron Sore • 19:00</div></div><div class="cnum">08</div><i class="ti ti-star fi" aria-hidden="true" onclick="toggleFav(this)"></i></div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="scr-content" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('dashboard')" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Kembali</span></button>
+        <i class="ti ti-movie ml" aria-hidden="true" style="margin-left:8px"></i>
+        <h2 style="margin-left:6px">Content Discovery</h2>
+      </div>
+      <div class="chs" style="margin:8px 12px 0"><i class="ti ti-search" aria-hidden="true"></i><input placeholder="Cari film, acara..." aria-label="Cari konten"><i class="ti ti-microphone" aria-hidden="true" style="font-size:12px;color:var(--cy)"></i></div>
+      <div class="chc"><div class="cp act">Semua</div><div class="cp" onclick="setCat(this)">Film</div><div class="cp" onclick="setCat(this)">Serial</div><div class="cp" onclick="setCat(this)">Dokumenter</div><div class="cp" onclick="setCat(this)">Olahraga</div></div>
+      <div class="hero-card"><div class="htag">DIREKOMENDASIKAN</div><div class="htit">Laskar Pelangi</div><div class="hmeta">Drama • 2008 • 2j 5m</div><div class="hrat">★★★★★ 4.8</div><div style="display:flex;gap:5px;margin-top:9px"><button class="cbtn" style="padding:5px;font-size:10px">▶ Tonton</button><button class="obtn" style="width:auto;padding:5px 9px;font-size:10px"><i class="ti ti-bookmark" aria-hidden="true"></i></button></div></div>
+      <div class="body" style="padding-top:6px">
+        <div><div class="slbl" style="padding-left:0;margin-bottom:5px">Sedang Populer</div><div class="crow"><div class="cth"><div class="timg">🎬</div><div class="ttit">Si Doel</div><div class="tmeta">Drama</div></div><div class="cth"><div class="timg">🏆</div><div class="ttit">Liga 1</div><div class="tmeta">Olahraga</div></div><div class="cth"><div class="timg">🎭</div><div class="ttit">Upin Ipin</div><div class="tmeta">Anak</div></div><div class="cth"><div class="timg">📰</div><div class="ttit">Indonesia Now</div><div class="tmeta">Berita</div></div></div></div>
+        <div><div class="slbl" style="padding-left:0;margin-bottom:5px">Tontonan Terakhir</div><div class="crow"><div class="cth"><div class="timg">🚀</div><div class="ttit">The Raid</div><div class="tmeta">Aksi</div></div><div class="cth"><div class="timg">🎵</div><div class="ttit">Indonesian Idol</div><div class="tmeta">Musik</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- CONNECTIVITY -->
+    <div id="scr-connectivity" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('monitoring')" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Kembali</span></button>
+        <i class="ti ti-wifi ml" aria-hidden="true" style="margin-left:8px"></i>
+        <h2 style="margin-left:6px">Konektivitas</h2>
+        <div class="bdg ml" style="background:rgba(0,230,118,.1);color:var(--ok);border-color:rgba(0,230,118,.4)">Stabil</div>
+      </div>
+      <div class="body">
+        <div class="card"><div class="cgg"><div class="gr"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="#1a3050" stroke-width="6"/><circle cx="38" cy="38" r="30" fill="none" stroke="#00e5ff" stroke-width="6" stroke-dasharray="158 31" stroke-dashoffset="40" stroke-linecap="round"/></svg><div class="gv">84</div></div><div class="cq">Kualitas Sangat Baik</div><div class="cd">Ping: 12ms • Delay: 0.03s</div></div></div>
+        <div class="card"><div class="ct">Metrik Jaringan</div><div class="mg"><div class="mb"><div class="ml2">Download</div><div class="mv" style="color:var(--cy)">47.2 <span style="font-size:9px">Mbps</span></div><div class="mbar" style="background:var(--cy);width:79%"></div></div><div class="mb"><div class="ml2">Upload</div><div class="mv" style="color:var(--ok)">12.5 <span style="font-size:9px">Mbps</span></div><div class="mbar" style="background:var(--ok);width:50%"></div></div><div class="mb"><div class="ml2">Latency</div><div class="mv" style="color:var(--wn)">12 <span style="font-size:9px">ms</span></div><div class="mbar" style="background:var(--wn);width:24%"></div></div><div class="mb"><div class="ml2">Sinyal WiFi</div><div class="mv" style="color:var(--cy)">-42 <span style="font-size:9px">dBm</span></div><div class="mbar" style="background:var(--cy);width:85%"></div></div></div></div>
+        <div class="card"><div class="ct">Status Koneksi</div><div class="sti"><i class="ti ti-router" style="color:var(--ok)" aria-hidden="true"></i><span class="sl">Router WiFi</span><span class="sv" style="color:var(--ok)">Terhubung</span></div><div class="sti"><i class="ti ti-device-tv" style="color:var(--ok)" aria-hidden="true"></i><span class="sl">Samsung Smart TV</span><span class="sv" style="color:var(--ok)">Tersambung</span></div><div class="sti"><i class="ti ti-cloud" style="color:var(--cy)" aria-hidden="true"></i><span class="sl">Server Cloud</span><span class="sv" style="color:var(--cy)">Online</span></div><div class="sti"><i class="ti ti-refresh" style="color:var(--tm)" aria-hidden="true"></i><span class="sl">Auto Reconnect</span><span class="sv">Aktif</span></div></div>
+        <button class="obtn" onclick="go('troubleshoot')"><i class="ti ti-tool" aria-hidden="true"></i> Diagnostik & Bantuan</button>
+      </div>
+    </div>
+
+    <!-- TROUBLESHOOT -->
+    <div id="scr-troubleshoot" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('connectivity')" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Kembali</span></button>
+        <i class="ti ti-tool ml" aria-hidden="true" style="margin-left:8px"></i>
+        <h2 style="margin-left:6px">Troubleshooting</h2>
+      </div>
+      <div class="body">
+        <div class="ab"><i class="ti ti-alert-triangle" aria-hidden="true"></i><div><div class="at">Speaker Terputus</div><div class="ad">Tidak terdeteksi sejak 14:32. Kemungkinan masalah daya atau WiFi.</div></div></div>
+        <div class="card"><div class="ct">Langkah Penyelesaian</div><div class="slist"><div class="si"><div class="sn dn"><i class="ti ti-check" aria-hidden="true" style="font-size:9px"></i></div><div class="st"><strong>Periksa daya</strong> — Pastikan kabel tersambung ke stopkontak</div></div><div class="si"><div class="sn dn"><i class="ti ti-check" aria-hidden="true" style="font-size:9px"></i></div><div class="st"><strong>Restart speaker</strong> — Tekan power 5 detik hingga lampu berkedip</div></div><div class="si"><div class="sn">3</div><div class="st"><strong>Hubungkan ulang WiFi</strong> — Pilih jaringan <strong>SmartHome_5G</strong></div></div><div class="si"><div class="sn">4</div><div class="st"><strong>Tambahkan perangkat</strong> — Ketuk tombol deteksi di bawah</div></div></div><button class="cbtn" style="margin-top:9px" onclick="pulse(this)">Deteksi Perangkat</button></div>
+        <div class="card"><div class="ct">FAQ Bantuan Cepat</div><div class="fqi"><div class="fqq">TV tidak merespons remote <i class="ti ti-chevron-right" aria-hidden="true"></i></div></div><div class="fqi"><div class="fqq">Aplikasi tidak terhubung ke TV <i class="ti ti-chevron-right" aria-hidden="true"></i></div></div><div class="fqi" style="border:none"><div class="fqq">Suara tidak keluar dari TV <i class="ti ti-chevron-right" aria-hidden="true"></i></div></div></div>
+      </div>
+    </div>
+
+    <!-- NOTIF -->
+    <div id="scr-notif" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('dashboard')" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Kembali</span></button>
+        <i class="ti ti-bell ml" aria-hidden="true" style="margin-left:8px"></i>
+        <h2 style="margin-left:6px">Notifikasi</h2>
+        <span style="font-size:9px;color:var(--cy);cursor:pointer;margin-left:auto">Tandai dibaca</span>
+      </div>
+      <div class="body">
+        <div class="card"><div class="ct">Hari Ini</div><div class="ni"><div class="nicon" style="background:rgba(255,23,68,.1)"><i class="ti ti-wifi-off" style="color:var(--er)" aria-hidden="true"></i></div><div style="flex:1"><div class="ntit">Koneksi Terputus</div><div class="nsub">Speaker pintar kehilangan koneksi WiFi</div><div class="ntm">14:32 • 2 jam lalu</div></div><div class="und"></div></div><div class="ni"><div class="nicon" style="background:rgba(0,229,255,.1)"><i class="ti ti-device-tv" style="color:var(--cy)" aria-hidden="true"></i></div><div style="flex:1"><div class="ntit">Pembaruan Tersedia</div><div class="nsub">Samsung TV firmware v3.2.1</div><div class="ntm">11:15 • 5 jam lalu</div></div><div class="und"></div></div><div class="ni" style="border:none"><div class="nicon" style="background:rgba(0,230,118,.1)"><i class="ti ti-check" style="color:var(--ok)" aria-hidden="true"></i></div><div style="flex:1"><div class="ntit">Perangkat Terhubung</div><div class="nsub">AC Daikin berhasil terhubung kembali</div><div class="ntm">09:00 • 7 jam lalu</div></div></div></div>
+        <div class="card"><div class="ct">Kemarin</div><div class="ni"><div class="nicon" style="background:rgba(255,171,0,.1)"><i class="ti ti-camera" style="color:var(--wn)" aria-hidden="true"></i></div><div style="flex:1"><div class="ntit">Gerakan Terdeteksi</div><div class="nsub">Kamera depan pukul 22:15</div><div class="ntm">22:15 kemarin</div></div></div><div class="ni" style="border:none"><div class="nicon" style="background:rgba(0,229,255,.1)"><i class="ti ti-star" style="color:var(--cy)" aria-hidden="true"></i></div><div style="flex:1"><div class="ntit">Program Favorit Dimulai</div><div class="nsub">Berita Malam di RCTI sudah tayang</div><div class="ntm">21:00 kemarin</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="scr-profile" class="scr">
+      <div class="hdr">
+        <button class="back-btn" onclick="go('dashboard')" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Kembali</span></button>
+        <i class="ti ti-user ml" aria-hidden="true" style="margin-left:8px"></i>
+        <h2 style="margin-left:6px">Profil & Pengaturan</h2>
+      </div>
+      <div class="ph">
+        <div class="av">WL</div>
+        <div class="pi">
+          <h3>William</h3>
+          <p>kelompok3@gmail.com</p>
+          <div class="pbdg">Premium Member</div>
+        </div>
+      </div>
+      <div class="body" style="padding-top:0">
+        <div class="card"><div class="ct">Perangkat Saya</div><div class="sr"><div class="sb"><div class="v">6</div><div class="l">Perangkat</div></div><div class="sb"><div class="v" style="color:var(--ok)">4</div><div class="l">Online</div></div><div class="sb"><div class="v">2</div><div class="l">Favorit</div></div></div></div>
+        <div class="card"><div class="ct">Pengaturan Aplikasi</div><div class="sg"><div class="seti"><i class="ti ti-bell" aria-hidden="true"></i><span class="sn2">Notifikasi</span><span class="sm">Aktif</span><i class="ti ti-chevron-right cv" aria-hidden="true"></i></div><div class="seti"><i class="ti ti-wifi" aria-hidden="true"></i><span class="sn2">Koneksi & Jaringan</span><span class="sm">WiFi</span><i class="ti ti-chevron-right cv" aria-hidden="true"></i></div><div class="seti"><i class="ti ti-moon" aria-hidden="true"></i><span class="sn2">Tampilan</span><span class="sm">Gelap</span><i class="ti ti-chevron-right cv" aria-hidden="true"></i></div><div class="seti"><i class="ti ti-language" aria-hidden="true"></i><span class="sn2">Bahasa</span><span class="sm">Indonesia</span><i class="ti ti-chevron-right cv" aria-hidden="true"></i></div><div class="seti"><i class="ti ti-lock" aria-hidden="true"></i><span class="sn2">Keamanan</span><span class="sm"></span><i class="ti ti-chevron-right cv" aria-hidden="true"></i></div><div class="seti"><i class="ti ti-help" aria-hidden="true"></i><span class="sn2">Bantuan</span><span class="sm"></span><i class="ti ti-chevron-right cv" aria-hidden="true"></i></div></div></div>
+        <button class="obtn" style="border-color:var(--er);color:var(--er)" onclick="go('login')"><i class="ti ti-logout" aria-hidden="true"></i> Keluar</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('act')});
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('act')});
+  var sc=document.getElementById('scr-'+id);
+  if(sc) sc.classList.add('act');
+  var map={splash:0,login:1,dashboard:2,monitoring:3,remote:4,channel:5,content:6,connectivity:7,troubleshoot:8,notif:9,profile:10};
+  var btns=document.querySelectorAll('.nb');
+  if(map[id]!==undefined&&btns[map[id]]) btns[map[id]].classList.add('act');
+}
+function splashTap(){
+  var el=document.querySelector('.sp-circle');
+  el.style.transform='scale(0.88)';
+  el.style.background='rgba(0,229,255,0.3)';
+  setTimeout(function(){el.style.transform='';el.style.background='';go('login');},200);
+}
+function adjVol(e){
+  var bar=document.getElementById('vb');
+  var rect=bar.getBoundingClientRect();
+  var pct=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+  var vol=Math.round(pct*100);
+  document.getElementById('vf').style.width=vol+'%';
+  document.getElementById('vth').style.left='calc('+vol+'% - 5px)';
+  document.getElementById('vn').textContent=vol;
+}
+function pulse(el){
+  el.style.transform='scale(0.9)';
+  el.style.borderColor='var(--cy)';
+  setTimeout(function(){el.style.transform='';el.style.borderColor='';},150);
+}
+function setSrc(el){
+  el.closest('.isr').querySelectorAll('.ib').forEach(function(b){b.classList.remove('act')});
+  el.classList.add('act');
+}
+function setCat(el){
+  el.parentElement.querySelectorAll('.cp').forEach(function(p){p.classList.remove('act')});
+  el.classList.add('act');
+}
+function toggleFav(el){
+  el.classList.toggle('act');
+}
+</script>
